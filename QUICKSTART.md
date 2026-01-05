@@ -15,8 +15,8 @@ This guide gets you from local repository to published NuGet package in just a f
 ```bash
 cd C:\repos\Aspire.Hosting.Dart
 git remote add origin https://github.com/dovijoel/Aspire.Hosting.Dart.git
-git branch -M main
-git push -u origin main
+git branch -M master
+git push -u origin master
 ```
 
 **What this does:**
@@ -132,7 +132,7 @@ For version 1.0.1, 1.1.0, etc.:
    ```bash
    git add .
    git commit -m "Release v1.0.1"
-   git push origin main
+   git push origin master
    ```
 
 4. **Create new release:**

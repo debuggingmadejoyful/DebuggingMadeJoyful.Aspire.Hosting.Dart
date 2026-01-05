@@ -28,8 +28,8 @@ Edit `src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj` and replace `YOUR_USER
 # Then push your local repository:
 
 git remote add origin https://github.com/YOUR_USERNAME/Aspire.Hosting.Dart.git
-git branch -M main
-git push -u origin main
+git branch -M master
+git push -u origin master
 ```
 
 ### 3. Run Tests
@@ -121,7 +121,7 @@ Follow semantic versioning (SemVer):
    ```bash
    git commit -am "Release v1.1.0"
    git tag v1.1.0
-   git push origin main --tags
+   git push origin master --tags
    ```
 4. Build and publish:
    ```bash

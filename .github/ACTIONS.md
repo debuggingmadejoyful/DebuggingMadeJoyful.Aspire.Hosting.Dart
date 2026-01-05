@@ -7,8 +7,8 @@ This repository includes two GitHub Actions workflows for automated building, te
 ### 1. CI Workflow (`.github/workflows/ci.yml`)
 
 **Triggers:**
-- Push to `main` branch
-- Pull requests to `main` branch
+- Push to `master` branch
+- Pull requests to `master` branch
 - Manual trigger via workflow_dispatch
 
 **What it does:**
@@ -67,7 +67,7 @@ This repository includes two GitHub Actions workflows for automated building, te
 cd C:\repos\Aspire.Hosting.Dart
 git add .github/
 git commit -m "Add GitHub Actions workflows for CI and publishing"
-git push origin main
+git push origin master
 ```
 
 ### Step 4: Verify CI Workflow
@@ -120,7 +120,7 @@ Before creating a release, update the version number:
    ```bash
    git add src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj CHANGELOG.md
    git commit -m "Bump version to 1.0.1"
-   git push origin main
+   git push origin master
    ```
 
 4. Create GitHub release with tag `v1.0.1`
