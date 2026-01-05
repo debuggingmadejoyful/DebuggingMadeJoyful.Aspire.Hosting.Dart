@@ -1,5 +1,10 @@
 # Aspire.Hosting.Dart
 
+[![CI](https://github.com/dovijoel/Aspire.Hosting.Dart/actions/workflows/ci.yml/badge.svg)](https://github.com/dovijoel/Aspire.Hosting.Dart/actions/workflows/ci.yml)
+[![Publish to NuGet](https://github.com/dovijoel/Aspire.Hosting.Dart/actions/workflows/publish.yml/badge.svg)](https://github.com/dovijoel/Aspire.Hosting.Dart/actions/workflows/publish.yml)
+[![NuGet](https://img.shields.io/nuget/v/Aspire.Hosting.Dart.svg)](https://www.nuget.org/packages/Aspire.Hosting.Dart)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 A standalone NuGet package that provides .NET Aspire hosting integration for Dart and Flutter applications.
 
 ## Overview

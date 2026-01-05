@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+    
+    - name: Restore dependencies
+      run: dotnet restore src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj
+    
+    - name: Build
+      run: dotnet build src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj --no-restore --configuration Release
+    
+    - name: Test
+      run: dotnet test tests/Aspire.Hosting.Dart.Tests/Aspire.Hosting.Dart.Tests.csproj --no-build --configuration Release --verbosity normal
+    
+    - name: Pack
+      run: dotnet pack src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj --no-build --configuration Release --output ./artifacts
+    
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: nuget-package
+        path: ./artifacts/*.nupkg

@@ -13,8 +13,8 @@
     <Description>Provides .NET Aspire hosting support for Dart and Flutter applications. Enables running Dart CLI apps, Flutter web apps, and Flutter desktop apps as part of your Aspire application model with full observability and service discovery support.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/YOUR_USERNAME/Aspire.Hosting.Dart</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/YOUR_USERNAME/Aspire.Hosting.Dart</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/dovijoel/Aspire.Hosting.Dart</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/dovijoel/Aspire.Hosting.Dart</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
   </PropertyGroup>
