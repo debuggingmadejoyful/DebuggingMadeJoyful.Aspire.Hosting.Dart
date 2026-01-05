@@ -1,20 +1,20 @@
-# Quick Start: Publishing Aspire.Hosting.Dart
+# Quick Start: Publishing DebuggingMadeJoyful.Aspire.Hosting.Dart
 
 This guide gets you from local repository to published NuGet package in just a few steps.
 
 ## Prerequisites Checklist
 
 - [ ] NuGet.org account created
-- [ ] GitHub repository created (dovijoel/Aspire.Hosting.Dart)
-- [ ] Local git repository is ready at C:\repos\Aspire.Hosting.Dart
+- [ ] GitHub repository created (dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart)
+- [ ] Local git repository is ready at C:\repos\DebuggingMadeJoyful.Aspire.Hosting.Dart
 
 ## Step-by-Step Publishing Guide
 
 ### 1. Push to GitHub (First Time)
 
 ```bash
-cd C:\repos\Aspire.Hosting.Dart
-git remote add origin https://github.com/dovijoel/Aspire.Hosting.Dart.git
+cd C:\repos\DebuggingMadeJoyful.Aspire.Hosting.Dart
+git remote add origin https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart.git
 git branch -M master
 git push -u origin master
 ```
@@ -25,7 +25,7 @@ git push -u origin master
 - Triggers the CI workflow automatically
 
 **Verify:**
-- Go to https://github.com/dovijoel/Aspire.Hosting.Dart
+- Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart
 - You should see all files
 - Go to Actions tab - CI workflow should be running
 
@@ -34,16 +34,16 @@ git push -u origin master
 1. Go to https://www.nuget.org/account/apikeys
 2. Click "Create"
 3. Settings:
-   - Name: `GitHub Actions - Aspire.Hosting.Dart`
+   - Name: `GitHub Actions - DebuggingMadeJoyful.Aspire.Hosting.Dart`
    - Expiration: 365 days
    - Scopes: ✅ Push, ✅ Push new packages
-   - Glob Pattern: `Aspire.Hosting.Dart`
+   - Glob Pattern: `DebuggingMadeJoyful.Aspire.Hosting.Dart`
 4. Click "Create"
 5. **COPY THE KEY IMMEDIATELY** (you can't see it again!)
 
 ### 3. Add Secret to GitHub
 
-1. Go to https://github.com/dovijoel/Aspire.Hosting.Dart/settings/secrets/actions
+1. Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/settings/secrets/actions
 2. Click "New repository secret"
 3. Name: `NUGET_API_KEY`
 4. Secret: Paste your NuGet API key
@@ -51,13 +51,13 @@ git push -u origin master
 
 ### 4. Create GitHub Release (Publishes to NuGet!)
 
-1. Go to https://github.com/dovijoel/Aspire.Hosting.Dart/releases/new
+1. Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/releases/new
 2. Fill in:
    - **Tag**: `v1.0.0` (create new tag)
    - **Release title**: `v1.0.0 - Initial Release`
    - **Description**:
      ```markdown
-     First stable release of Aspire.Hosting.Dart!
+     First stable release of DebuggingMadeJoyful.Aspire.Hosting.Dart!
      
      ## Features
      - Dart CLI application support
@@ -71,7 +71,7 @@ git push -u origin master
      
      Install with:
      ```bash
-     dotnet add package Aspire.Hosting.Dart
+     dotnet add package DebuggingMadeJoyful.Aspire.Hosting.Dart
      ```
      
      See README for full documentation.
@@ -88,13 +88,13 @@ git push -u origin master
 ### 5. Verify Publication
 
 **Check GitHub Actions:**
-1. Go to https://github.com/dovijoel/Aspire.Hosting.Dart/actions
+1. Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions
 2. You should see "Publish to NuGet" workflow running
 3. Wait for green checkmark (takes ~2-3 minutes)
 
 **Check NuGet.org:**
 1. Wait 5-10 minutes after workflow completes
-2. Go to https://www.nuget.org/packages/Aspire.Hosting.Dart
+2. Go to https://www.nuget.org/packages/DebuggingMadeJoyful.Aspire.Hosting.Dart
 3. You should see version 1.0.0 listed
 
 **Test Installation:**
@@ -104,7 +104,7 @@ mkdir test-project
 cd test-project
 dotnet new aspire
 cd AppHost
-dotnet add package Aspire.Hosting.Dart
+dotnet add package DebuggingMadeJoyful.Aspire.Hosting.Dart
 ```
 
 If it installs successfully, you're done! 🎉
@@ -115,8 +115,8 @@ For version 1.0.1, 1.1.0, etc.:
 
 1. **Update version:**
    ```bash
-   cd C:\repos\Aspire.Hosting.Dart
-   # Edit src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj
+   cd C:\repos\DebuggingMadeJoyful.Aspire.Hosting.Dart
+   # Edit src/DebuggingMadeJoyful.Aspire.Hosting.Dart/DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj
    # Change <Version>1.0.0</Version> to <Version>1.0.1</Version>
    ```
 
@@ -136,7 +136,7 @@ For version 1.0.1, 1.1.0, etc.:
    ```
 
 4. **Create new release:**
-   - Go to https://github.com/dovijoel/Aspire.Hosting.Dart/releases/new
+   - Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/releases/new
    - Tag: `v1.0.1`
    - Title: `v1.0.1`
    - Description: Copy from CHANGELOG.md
@@ -165,16 +165,16 @@ Done! GitHub Actions handles everything else.
 
 ## Important Files
 
-- **Package**: `packages/Aspire.Hosting.Dart.1.0.0.nupkg`
+- **Package**: `packages/DebuggingMadeJoyful.Aspire.Hosting.Dart.1.0.0.nupkg`
 - **CI Workflow**: `.github/workflows/ci.yml`
 - **Publish Workflow**: `.github/workflows/publish.yml`
 - **Full Guide**: `.github/ACTIONS.md`
 
 ## Support
 
-- Issues: https://github.com/dovijoel/Aspire.Hosting.Dart/issues
-- Discussions: https://github.com/dovijoel/Aspire.Hosting.Dart/discussions
-- NuGet: https://www.nuget.org/packages/Aspire.Hosting.Dart
+- Issues: https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/issues
+- Discussions: https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/discussions
+- NuGet: https://www.nuget.org/packages/DebuggingMadeJoyful.Aspire.Hosting.Dart
 
 ---
 

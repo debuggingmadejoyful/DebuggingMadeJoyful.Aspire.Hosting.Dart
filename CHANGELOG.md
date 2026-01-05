@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Aspire.Hosting.Dart will be documented in this file.
+All notable changes to DebuggingMadeJoyful.Aspire.Hosting.Dart will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0] - 2026-01-05
 
 ### Added
-- Initial release of Aspire.Hosting.Dart
+- Initial release of DebuggingMadeJoyful.Aspire.Hosting.Dart
 - `AddDartApp()` - Add Dart CLI applications to Aspire AppHost
 - `AddFlutterApp()` - Add Flutter web applications to Aspire AppHost
 - `AddFlutterDesktopApp()` - Add Flutter desktop applications (Windows/macOS/Linux)

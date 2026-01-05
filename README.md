@@ -1,8 +1,8 @@
-# Aspire.Hosting.Dart
+# DebuggingMadeJoyful.Aspire.Hosting.Dart
 
-[![CI](https://github.com/dovijoel/Aspire.Hosting.Dart/actions/workflows/ci.yml/badge.svg)](https://github.com/dovijoel/Aspire.Hosting.Dart/actions/workflows/ci.yml)
-[![Publish to NuGet](https://github.com/dovijoel/Aspire.Hosting.Dart/actions/workflows/publish.yml/badge.svg)](https://github.com/dovijoel/Aspire.Hosting.Dart/actions/workflows/publish.yml)
-[![NuGet](https://img.shields.io/nuget/v/Aspire.Hosting.Dart.svg)](https://www.nuget.org/packages/Aspire.Hosting.Dart)
+[![CI](https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/ci.yml/badge.svg)](https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/ci.yml)
+[![Publish to NuGet](https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/publish.yml/badge.svg)](https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/publish.yml)
+[![NuGet](https://img.shields.io/nuget/v/DebuggingMadeJoyful.Aspire.Hosting.Dart.svg)](https://www.nuget.org/packages/DebuggingMadeJoyful.Aspire.Hosting.Dart)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A standalone NuGet package that provides .NET Aspire hosting integration for Dart and Flutter applications.
@@ -14,7 +14,7 @@ This package enables you to run Dart and Flutter applications as part of your .N
 ## Installation
 
 ```bash
-dotnet add package Aspire.Hosting.Dart
+dotnet add package DebuggingMadeJoyful.Aspire.Hosting.Dart
 ```
 
 ## Features
@@ -114,7 +114,7 @@ builder.AddDartApp("dart-api", "../backend")
 The package includes **74 comprehensive tests** covering all public APIs and functionality. To run them:
 
 ```bash
-cd tests/Aspire.Hosting.Dart.Tests
+cd tests/DebuggingMadeJoyful.Aspire.Hosting.Dart.Tests
 dotnet test
 ```
 
@@ -133,13 +133,13 @@ This is a standalone package that references stable Aspire.Hosting NuGet package
 ### Building from Source
 
 ```bash
-dotnet build src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj
+dotnet build src/DebuggingMadeJoyful.Aspire.Hosting.Dart/DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj
 ```
 
 ### Packaging
 
 ```bash
-dotnet pack src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj -o packages
+dotnet pack src/DebuggingMadeJoyful.Aspire.Hosting.Dart/DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj -o packages
 ```
 
 ## License

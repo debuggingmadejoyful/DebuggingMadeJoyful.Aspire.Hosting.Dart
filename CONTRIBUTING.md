@@ -1,4 +1,4 @@
-# Contributing to Aspire.Hosting.Dart
+# Contributing to DebuggingMadeJoyful.Aspire.Hosting.Dart
 
 Thank you for your interest in contributing! This document outlines how to contribute to the project.
 
@@ -15,8 +15,8 @@ Thank you for your interest in contributing! This document outlines how to contr
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Aspire.Hosting.Dart.git
-cd Aspire.Hosting.Dart
+git clone https://github.com/YOUR_USERNAME/DebuggingMadeJoyful.Aspire.Hosting.Dart.git
+cd DebuggingMadeJoyful.Aspire.Hosting.Dart
 ```
 
 ## Building
@@ -24,7 +24,7 @@ cd Aspire.Hosting.Dart
 Build the project:
 
 ```bash
-dotnet build src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj
+dotnet build src/DebuggingMadeJoyful.Aspire.Hosting.Dart/DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj
 ```
 
 ## Testing
@@ -32,7 +32,7 @@ dotnet build src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj
 Run all tests:
 
 ```bash
-dotnet test tests/Aspire.Hosting.Dart.Tests/Aspire.Hosting.Dart.Tests.csproj
+dotnet test tests/DebuggingMadeJoyful.Aspire.Hosting.Dart.Tests/DebuggingMadeJoyful.Aspire.Hosting.Dart.Tests.csproj
 ```
 
 All tests should pass before submitting a pull request.
@@ -63,7 +63,7 @@ Use descriptive branch names:
 For new features:
 - Add tests to verify the feature works correctly
 - Test both success and error cases
-- Follow existing test patterns in `tests/Aspire.Hosting.Dart.Tests/`
+- Follow existing test patterns in `tests/DebuggingMadeJoyful.Aspire.Hosting.Dart.Tests/`
 
 For bug fixes:
 - Add a test that reproduces the bug

@@ -1,4 +1,4 @@
-# Aspire.Hosting.Dart library
+# DebuggingMadeJoyful.Aspire.Hosting.Dart library
 
 Provides extension methods and resource definitions for an Aspire AppHost to configure Dart and Flutter application resources.
 
@@ -14,7 +14,7 @@ Provides extension methods and resource definitions for an Aspire AppHost to con
 In your AppHost project, install the Aspire Dart Hosting library with [NuGet](https://www.nuget.org):
 
 ```dotnetcli
-dotnet add package Aspire.Hosting.Dart
+dotnet add package DebuggingMadeJoyful.Aspire.Hosting.Dart
 ```
 
 ## Usage example

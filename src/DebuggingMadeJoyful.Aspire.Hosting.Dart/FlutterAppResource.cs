@@ -3,7 +3,7 @@
 
 using Aspire.Hosting.ApplicationModel;
 
-namespace Aspire.Hosting.Dart;
+namespace DebuggingMadeJoyful.Aspire.Hosting.Dart;
 
 /// <summary>
 /// Represents a Flutter application resource in the distributed application model.
@@ -43,4 +43,4 @@ namespace Aspire.Hosting.Dart;
 /// of your Flutter project containing pubspec.yaml.
 /// </param>
 public class FlutterAppResource(string name, string command, string workingDirectory)
-    : ExecutableResource(name, command, workingDirectory), IResourceWithServiceDiscovery;
+    : ExecutableResource(name, command, workingDirectory);

@@ -29,7 +29,7 @@ jobs:
       run: dotnet test --no-build --configuration Release --verbosity normal
     
     - name: Pack
-      run: dotnet pack src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj --no-build --configuration Release --output ./artifacts
+      run: dotnet pack src/DebuggingMadeJoyful.Aspire.Hosting.Dart/DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj --no-build --configuration Release --output ./artifacts
     
     - name: Upload artifacts
       uses: actions/upload-artifact@v4

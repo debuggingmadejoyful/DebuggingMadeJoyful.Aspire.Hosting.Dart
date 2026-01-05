@@ -43,16 +43,16 @@ This repository includes two GitHub Actions workflows for automated building, te
 1. Go to https://www.nuget.org/account/apikeys
 2. Click "Create"
 3. Fill in the form:
-   - **Key Name**: `GitHub Actions - Aspire.Hosting.Dart`
+   - **Key Name**: `GitHub Actions - DebuggingMadeJoyful.Aspire.Hosting.Dart`
    - **Expiration**: Choose an appropriate date (1 year recommended)
    - **Scopes**: Select "Push" and "Push new packages and package versions"
-   - **Glob Pattern**: `Aspire.Hosting.Dart`
+   - **Glob Pattern**: `DebuggingMadeJoyful.Aspire.Hosting.Dart`
 4. Click "Create"
 5. **IMPORTANT**: Copy the API key immediately (you won't be able to see it again!)
 
 ### Step 2: Add API Key to GitHub Secrets
 
-1. Go to your GitHub repository: https://github.com/dovijoel/Aspire.Hosting.Dart
+1. Go to your GitHub repository: https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart
 2. Click "Settings" tab
 3. In the left sidebar, expand "Secrets and variables" → click "Actions"
 4. Click "New repository secret"
@@ -64,7 +64,7 @@ This repository includes two GitHub Actions workflows for automated building, te
 ### Step 3: Push Workflows to GitHub
 
 ```bash
-cd C:\repos\Aspire.Hosting.Dart
+cd C:\repos\DebuggingMadeJoyful.Aspire.Hosting.Dart
 git add .github/
 git commit -m "Add GitHub Actions workflows for CI and publishing"
 git push origin master
@@ -72,7 +72,7 @@ git push origin master
 
 ### Step 4: Verify CI Workflow
 
-1. Go to https://github.com/dovijoel/Aspire.Hosting.Dart/actions
+1. Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions
 2. You should see the CI workflow running
 3. Wait for it to complete (should take ~2-3 minutes)
 4. Verify all steps pass with green checkmarks
@@ -81,7 +81,7 @@ git push origin master
 
 ### Option 1: Create a GitHub Release (Recommended)
 
-1. Go to https://github.com/dovijoel/Aspire.Hosting.Dart/releases
+1. Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/releases
 2. Click "Draft a new release"
 3. Fill in:
    - **Tag**: `v1.0.0` (must match version in .csproj)
@@ -97,7 +97,7 @@ The publish workflow will automatically:
 
 ### Option 2: Manual Workflow Trigger
 
-1. Go to https://github.com/dovijoel/Aspire.Hosting.Dart/actions
+1. Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions
 2. Click on "Publish to NuGet" workflow
 3. Click "Run workflow" button
 4. Select branch (usually `main`)
@@ -109,7 +109,7 @@ The publish workflow will automatically:
 
 Before creating a release, update the version number:
 
-1. Edit `src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj`:
+1. Edit `src/DebuggingMadeJoyful.Aspire.Hosting.Dart/DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj`:
    ```xml
    <Version>1.0.1</Version>  <!-- Update this -->
    ```
@@ -118,7 +118,7 @@ Before creating a release, update the version number:
 
 3. Commit and push:
    ```bash
-   git add src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj CHANGELOG.md
+   git add src/DebuggingMadeJoyful.Aspire.Hosting.Dart/DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj CHANGELOG.md
    git commit -m "Bump version to 1.0.1"
    git push origin master
    ```
@@ -130,9 +130,9 @@ Before creating a release, update the version number:
 Add these to your README.md to show workflow status:
 
 ```markdown
-[![CI](https://github.com/dovijoel/Aspire.Hosting.Dart/actions/workflows/ci.yml/badge.svg)](https://github.com/dovijoel/Aspire.Hosting.Dart/actions/workflows/ci.yml)
-[![Publish to NuGet](https://github.com/dovijoel/Aspire.Hosting.Dart/actions/workflows/publish.yml/badge.svg)](https://github.com/dovijoel/Aspire.Hosting.Dart/actions/workflows/publish.yml)
-[![NuGet](https://img.shields.io/nuget/v/Aspire.Hosting.Dart.svg)](https://www.nuget.org/packages/Aspire.Hosting.Dart)
+[![CI](https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/ci.yml/badge.svg)](https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/ci.yml)
+[![Publish to NuGet](https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/publish.yml/badge.svg)](https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/publish.yml)
+[![NuGet](https://img.shields.io/nuget/v/DebuggingMadeJoyful.Aspire.Hosting.Dart.svg)](https://www.nuget.org/packages/DebuggingMadeJoyful.Aspire.Hosting.Dart)
 ```
 
 ## Troubleshooting
@@ -144,7 +144,7 @@ Add these to your README.md to show workflow status:
 - Fix errors locally first, then push
 
 **Test failures:**
-- Run tests locally: `dotnet test tests/Aspire.Hosting.Dart.Tests/Aspire.Hosting.Dart.Tests.csproj`
+- Run tests locally: `dotnet test tests/DebuggingMadeJoyful.Aspire.Hosting.Dart.Tests/DebuggingMadeJoyful.Aspire.Hosting.Dart.Tests.csproj`
 - Fix failing tests before pushing
 
 ### Publish Workflow Fails
@@ -188,15 +188,15 @@ If you prefer not to use GitHub Actions, you can still publish manually:
 
 ```bash
 # Build and pack locally
-dotnet pack src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj -c Release -o packages
+dotnet pack src/DebuggingMadeJoyful.Aspire.Hosting.Dart/DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj -c Release -o packages
 
 # Publish to NuGet
-dotnet nuget push packages/Aspire.Hosting.Dart.1.0.0.nupkg --api-key YOUR_API_KEY --source https://api.nuget.org/v3/index.json
+dotnet nuget push packages/DebuggingMadeJoyful.Aspire.Hosting.Dart.1.0.0.nupkg --api-key YOUR_API_KEY --source https://api.nuget.org/v3/index.json
 ```
 
 ## Links
 
-- Repository Actions: https://github.com/dovijoel/Aspire.Hosting.Dart/actions
-- NuGet Package: https://www.nuget.org/packages/Aspire.Hosting.Dart
+- Repository Actions: https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions
+- NuGet Package: https://www.nuget.org/packages/DebuggingMadeJoyful.Aspire.Hosting.Dart
 - NuGet API Keys: https://www.nuget.org/account/apikeys
 - GitHub Actions Documentation: https://docs.github.com/actions

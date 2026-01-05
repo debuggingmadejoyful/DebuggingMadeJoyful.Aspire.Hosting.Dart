@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Aspire.Hosting.Dart\Aspire.Hosting.Dart.csproj" />
+    <ProjectReference Include="..\..\src\DebuggingMadeJoyful.Aspire.Hosting.Dart\DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj" />
   </ItemGroup>
 
   <ItemGroup>

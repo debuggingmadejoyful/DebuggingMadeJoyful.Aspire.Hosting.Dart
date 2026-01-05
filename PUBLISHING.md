@@ -1,6 +1,6 @@
 # Publishing to NuGet
 
-This guide walks through publishing the Aspire.Hosting.Dart package to NuGet.org.
+This guide walks through publishing the DebuggingMadeJoyful.Aspire.Hosting.Dart package to NuGet.org.
 
 ## Prerequisites
 
@@ -8,26 +8,26 @@ This guide walks through publishing the Aspire.Hosting.Dart package to NuGet.org
 2. **API Key**: Generate an API key from https://www.nuget.org/account/apikeys
    - Recommended: Create a key with limited scope (push new packages and package versions)
    - Expiration: Set appropriate expiration date
-   - Glob Pattern: `Aspire.Hosting.Dart`
+   - Glob Pattern: `DebuggingMadeJoyful.Aspire.Hosting.Dart`
 
 ## Before Publishing
 
 ### 1. Update Repository URLs
 
-Edit `src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj` and replace `YOUR_USERNAME` with your GitHub username:
+Edit `src/DebuggingMadeJoyful.Aspire.Hosting.Dart/DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj` and replace `YOUR_USERNAME` with your GitHub username:
 
 ```xml
-<PackageProjectUrl>https://github.com/YOUR_USERNAME/Aspire.Hosting.Dart</PackageProjectUrl>
-<RepositoryUrl>https://github.com/YOUR_USERNAME/Aspire.Hosting.Dart</RepositoryUrl>
+<PackageProjectUrl>https://github.com/YOUR_USERNAME/DebuggingMadeJoyful.Aspire.Hosting.Dart</PackageProjectUrl>
+<RepositoryUrl>https://github.com/YOUR_USERNAME/DebuggingMadeJoyful.Aspire.Hosting.Dart</RepositoryUrl>
 ```
 
 ### 2. Create GitHub Repository
 
 ```bash
-# Create a new repository on GitHub named "Aspire.Hosting.Dart"
+# Create a new repository on GitHub named "DebuggingMadeJoyful.Aspire.Hosting.Dart"
 # Then push your local repository:
 
-git remote add origin https://github.com/YOUR_USERNAME/Aspire.Hosting.Dart.git
+git remote add origin https://github.com/YOUR_USERNAME/DebuggingMadeJoyful.Aspire.Hosting.Dart.git
 git branch -M master
 git push -u origin master
 ```
@@ -37,23 +37,23 @@ git push -u origin master
 Ensure all tests pass before publishing:
 
 ```bash
-dotnet test tests/Aspire.Hosting.Dart.Tests/Aspire.Hosting.Dart.Tests.csproj
+dotnet test tests/DebuggingMadeJoyful.Aspire.Hosting.Dart.Tests/DebuggingMadeJoyful.Aspire.Hosting.Dart.Tests.csproj
 ```
 
 ### 4. Build Release Package
 
 ```bash
-dotnet pack src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj -c Release -o packages
+dotnet pack src/DebuggingMadeJoyful.Aspire.Hosting.Dart/DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj -c Release -o packages
 ```
 
-This creates `packages/Aspire.Hosting.Dart.1.0.0.nupkg`
+This creates `packages/DebuggingMadeJoyful.Aspire.Hosting.Dart.1.0.0.nupkg`
 
 ## Publishing to NuGet
 
 ### Option 1: Using dotnet CLI (Recommended)
 
 ```bash
-dotnet nuget push packages/Aspire.Hosting.Dart.1.0.0.nupkg --api-key YOUR_API_KEY --source https://api.nuget.org/v3/index.json
+dotnet nuget push packages/DebuggingMadeJoyful.Aspire.Hosting.Dart.1.0.0.nupkg --api-key YOUR_API_KEY --source https://api.nuget.org/v3/index.json
 ```
 
 Replace `YOUR_API_KEY` with your actual API key from NuGet.org.
@@ -61,7 +61,7 @@ Replace `YOUR_API_KEY` with your actual API key from NuGet.org.
 ### Option 2: Using NuGet.org Web Interface
 
 1. Go to https://www.nuget.org/packages/manage/upload
-2. Click "Browse" and select `packages/Aspire.Hosting.Dart.1.0.0.nupkg`
+2. Click "Browse" and select `packages/DebuggingMadeJoyful.Aspire.Hosting.Dart.1.0.0.nupkg`
 3. Click "Upload"
 4. Review the package details
 5. Click "Submit"
@@ -71,14 +71,14 @@ Replace `YOUR_API_KEY` with your actual API key from NuGet.org.
 ### Package Validation
 
 It takes a few minutes for NuGet to validate and index your package. You can check the status at:
-https://www.nuget.org/packages/Aspire.Hosting.Dart
+https://www.nuget.org/packages/DebuggingMadeJoyful.Aspire.Hosting.Dart
 
 ### Update Your Projects
 
 Once published, users can install the package:
 
 ```bash
-dotnet add package Aspire.Hosting.Dart
+dotnet add package DebuggingMadeJoyful.Aspire.Hosting.Dart
 ```
 
 ### Verify Installation
@@ -91,7 +91,7 @@ mkdir test-aspire-app
 cd test-aspire-app
 dotnet new aspire
 cd AppHost
-dotnet add package Aspire.Hosting.Dart
+dotnet add package DebuggingMadeJoyful.Aspire.Hosting.Dart
 ```
 
 Then verify you can use it in `Program.cs`:
@@ -115,7 +115,7 @@ Follow semantic versioning (SemVer):
 
 ### Release Process
 
-1. Update version in `src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj`
+1. Update version in `src/DebuggingMadeJoyful.Aspire.Hosting.Dart/DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj`
 2. Update CHANGELOG.md (create one if it doesn't exist)
 3. Commit and tag:
    ```bash
@@ -125,8 +125,8 @@ Follow semantic versioning (SemVer):
    ```
 4. Build and publish:
    ```bash
-   dotnet pack src/Aspire.Hosting.Dart/Aspire.Hosting.Dart.csproj -c Release -o packages
-   dotnet nuget push packages/Aspire.Hosting.Dart.1.1.0.nupkg --api-key YOUR_API_KEY --source https://api.nuget.org/v3/index.json
+   dotnet pack src/DebuggingMadeJoyful.Aspire.Hosting.Dart/DebuggingMadeJoyful.Aspire.Hosting.Dart.csproj -c Release -o packages
+   dotnet nuget push packages/DebuggingMadeJoyful.Aspire.Hosting.Dart.1.1.0.nupkg --api-key YOUR_API_KEY --source https://api.nuget.org/v3/index.json
    ```
 
 ## Troubleshooting
@@ -152,7 +152,7 @@ Check the validation errors on NuGet.org and fix them in your .csproj file.
 ### Unlisted Package
 
 If you want to remove a package from search results but keep it downloadable:
-1. Go to https://www.nuget.org/packages/Aspire.Hosting.Dart
+1. Go to https://www.nuget.org/packages/DebuggingMadeJoyful.Aspire.Hosting.Dart
 2. Click "Manage Package"
 3. Click "Unlist"
 
@@ -170,7 +170,7 @@ Store it securely:
 $env:NUGET_API_KEY = "your-key-here"
 
 # Then use it
-dotnet nuget push packages/Aspire.Hosting.Dart.1.0.0.nupkg --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
+dotnet nuget push packages/DebuggingMadeJoyful.Aspire.Hosting.Dart.1.0.0.nupkg --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
 ```
 
 ## Links

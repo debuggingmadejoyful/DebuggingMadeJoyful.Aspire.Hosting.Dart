@@ -3,7 +3,7 @@
 
 using Aspire.Hosting.ApplicationModel;
 
-namespace Aspire.Hosting.Dart;
+namespace DebuggingMadeJoyful.Aspire.Hosting.Dart;
 
 /// <summary>
 /// Represents a resource that runs <c>dart pub get</c> or <c>flutter pub get</c> to install dependencies.
