@@ -1,6 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 
 namespace DebuggingMadeJoyful.Aspire.Hosting.Dart;
@@ -43,7 +44,7 @@ namespace DebuggingMadeJoyful.Aspire.Hosting.Dart;
 /// of your Flutter project containing pubspec.yaml.
 /// </param>
 public class FlutterAppResource(string name, string command, string workingDirectory)
-    : ExecutableResource(name, command, workingDirectory)
+    : ExecutableResource(name, command, workingDirectory), IResourceWithServiceDiscovery
 {
     /// <summary>
     /// Gets or sets the browser to use for Flutter web applications.
