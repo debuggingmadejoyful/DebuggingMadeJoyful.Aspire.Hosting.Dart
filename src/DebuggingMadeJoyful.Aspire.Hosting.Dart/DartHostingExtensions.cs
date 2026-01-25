@@ -134,11 +134,29 @@ public static class DartHostingExtensions
             .WithHttpEndpoint(env: "PORT")
             .WithArgs(context =>
             {
+                var flutterResource = (FlutterAppResource)context.Resource;
                 context.Args.Add("run");
                 context.Args.Add("-d");
-                context.Args.Add("web-server");
+                
+                // Use browser as device if specified, otherwise use web-server (headless)
+                if (flutterResource.Browser.HasValue)
+                {
+                    var browserDevice = flutterResource.Browser.Value switch
+                    {
+                        FlutterBrowser.Chrome => "chrome",
+                        FlutterBrowser.Edge => "edge",
+                        FlutterBrowser.Firefox => "firefox",
+                        _ => "web-server"
+                    };
+                    context.Args.Add(browserDevice);
+                }
+                else
+                {
+                    context.Args.Add("web-server");
+                }
+                
+                // Add web-port for all web targets
                 context.Args.Add("--web-port");
-
                 var endpoint = ((IResourceWithEndpoints)context.Resource).GetEndpoint("http");
                 context.Args.Add(endpoint.Property(EndpointProperty.TargetPort));
 
@@ -535,19 +553,9 @@ public static class DartHostingExtensions
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        var browserName = browser switch
-        {
-            FlutterBrowser.Chrome => "chrome",
-            FlutterBrowser.Edge => "edge",
-            FlutterBrowser.Firefox => "firefox",
-            _ => throw new ArgumentOutOfRangeException(nameof(browser), browser, "Unknown browser value.")
-        };
-
-        return builder.WithArgs(context =>
-        {
-            context.Args.Add("--web-browser");
-            context.Args.Add(browserName);
-        });
+        // Set the browser on the resource - it will be used as the device in AddFlutterApp args
+        builder.Resource.Browser = browser;
+        return builder;
     }
 
     /// <summary>
@@ -558,8 +566,7 @@ public static class DartHostingExtensions
     /// <remarks>
     /// <para>
     /// When headless mode is enabled, Flutter runs the web server without automatically
-    /// opening a browser window. This is useful for CI/CD scenarios or when you want
-    /// to open the application in a browser manually.
+    /// opening a browser window. This is the default mode when no browser is specified.
     /// </para>
     /// <para>
     /// The application will be accessible at the configured HTTP endpoint. Use the
@@ -578,10 +585,9 @@ public static class DartHostingExtensions
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        return builder.WithArgs(context =>
-        {
-            context.Args.Add("--no-web-browser");
-        });
+        // Clear any browser setting - headless (web-server) is the default
+        builder.Resource.Browser = null;
+        return builder;
     }
 
     /// <summary>

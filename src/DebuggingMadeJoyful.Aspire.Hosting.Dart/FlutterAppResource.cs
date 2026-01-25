@@ -43,4 +43,12 @@ namespace DebuggingMadeJoyful.Aspire.Hosting.Dart;
 /// of your Flutter project containing pubspec.yaml.
 /// </param>
 public class FlutterAppResource(string name, string command, string workingDirectory)
-    : ExecutableResource(name, command, workingDirectory);
+    : ExecutableResource(name, command, workingDirectory)
+{
+    /// <summary>
+    /// Gets or sets the browser to use for Flutter web applications.
+    /// When set, uses the browser directly as the device (-d chrome, -d edge).
+    /// When null, uses web-server for headless mode.
+    /// </summary>
+    internal FlutterBrowser? Browser { get; set; }
+}
