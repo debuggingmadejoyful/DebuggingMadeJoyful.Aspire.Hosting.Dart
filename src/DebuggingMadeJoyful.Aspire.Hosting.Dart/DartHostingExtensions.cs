@@ -621,7 +621,12 @@ public static class DartHostingExtensions
 
         if (endpoint is { } existingEndpoint)
         {
+            // Set both Port (external/proxy) and TargetPort (what the process listens on)
+            // This ensures static port assignment for YARP routing compatibility
             existingEndpoint.Port = port;
+            existingEndpoint.TargetPort = port;
+            // Disable Aspire proxy since Port == TargetPort for non-container resources
+            existingEndpoint.IsProxied = false;
         }
 
         return builder;
