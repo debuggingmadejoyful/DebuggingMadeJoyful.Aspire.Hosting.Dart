@@ -853,6 +853,64 @@ public static class DartHostingExtensions
                 IconVariant = IconVariant.Regular,
                 ConfirmationMessage = "Are you sure you want to stop the Flutter app?"
             });
+
+        // Add start/restart command (for restarting after stop or full restart)
+        builder.WithCommand(
+            name: "flutter-start",
+            displayName: "Start App",
+            executeCommand: async context =>
+            {
+                // If daemon is still running, stop it first
+                if (resource.DaemonClient != null && resource.Process != null && !resource.Process.HasExited)
+                {
+                    try
+                    {
+                        await resource.DaemonClient.StopAsync();
+                        // Give it a moment to clean up
+                        await Task.Delay(500, context.CancellationToken);
+                    }
+                    catch
+                    {
+                        // Ignore errors - we'll kill the process anyway
+                    }
+
+                    try
+                    {
+                        if (!resource.Process.HasExited)
+                        {
+                            resource.Process.Kill(entireProcessTree: true);
+                        }
+                    }
+                    catch
+                    {
+                        // Ignore
+                    }
+                }
+
+                // Get the eventing and services from the context
+                var eventing = context.ServiceProvider.GetRequiredService<IDistributedApplicationEventing>();
+                var loggerService = context.ServiceProvider.GetRequiredService<ResourceLoggerService>();
+                var notificationService = context.ServiceProvider.GetRequiredService<ResourceNotificationService>();
+
+                // Create a new InitializeResourceEvent to restart the daemon
+                var initEvent = new InitializeResourceEvent(resource, eventing, loggerService, notificationService, context.ServiceProvider);
+
+                try
+                {
+                    await FlutterDaemonManager.StartDaemonAsync(resource, initEvent, context.CancellationToken);
+                    return CommandResults.Success();
+                }
+                catch (Exception ex)
+                {
+                    return CommandResults.Failure($"Failed to start Flutter app: {ex.Message}");
+                }
+            },
+            commandOptions: new()
+            {
+                Description = "Start or restart the Flutter app",
+                IconName = "Play",
+                IconVariant = IconVariant.Regular
+            });
     }
 
     private static Task<ExecuteCommandResult> ExecuteDaemonCommand(
