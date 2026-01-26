@@ -26,7 +26,7 @@ dotnet add package DebuggingMadeJoyful.Aspire.Hosting.Dart
 - **OpenTelemetry Support**: Automatic OTEL configuration for observability
 - **Automatic Dependency Installation**: Runs `dart pub get` / `flutter pub get` automatically when `pubspec.yaml` is present
 - **Browser Configuration**: Choose which browser to launch Flutter web apps in (Chrome, Edge, Firefox)
-- **Interactive Commands**: Hot reload, hot restart, and debugging commands in the Aspire Dashboard
+- **Interactive Commands**: Hot reload, hot restart, start/stop commands directly from the Aspire Dashboard
 - **Service Discovery**: Full support for Aspire service discovery and resource references
 
 ## Usage
@@ -87,20 +87,16 @@ builder.AddFlutterApp("frontend", "../flutter-app")
 
 #### Interactive Commands
 
-Flutter applications support interactive commands for hot reload and debugging:
+Flutter applications include interactive commands accessible directly from the Aspire Dashboard. These commands use the Flutter Daemon Protocol for reliable communication with the running app.
 
-```csharp
-builder.AddFlutterApp("frontend", "../flutter-app")
-    .WithFlutterInteractiveCommands();
-```
+Available commands in the Dashboard:
+- **Hot Reload**: Reload code changes without losing app state (preserves widget state)
+- **Hot Restart**: Restart the app completely, clearing all state
+- **Start App**: Start or restart the Flutter app (useful after stopping)
+- **Stop App**: Stop the Flutter app gracefully
+- **Detach**: Detach from the app without stopping it
 
-Available commands:
-- **Hot Reload** (r): Reload code changes without losing app state
-- **Hot Restart** (R): Restart the app and reload code changes
-- **Clear Screen** (c): Clear the console output
-- **List Commands** (h): Show available interactive commands
-
-> **Note**: Interactive commands require stdin support, which is not currently exposed in the public Aspire API. Commands will show an error message explaining this limitation. As a workaround, users can type commands directly in the terminal where the AppHost is running.
+These commands work automatically for all Flutter apps - no additional configuration needed.
 
 #### Skip Automatic pub get
 
@@ -111,7 +107,7 @@ builder.AddDartApp("dart-api", "../backend")
 
 ## Testing
 
-The package includes **74 comprehensive tests** covering all public APIs and functionality. To run them:
+The package includes **72 comprehensive tests** covering all public APIs and functionality. To run them:
 
 ```bash
 cd tests/DebuggingMadeJoyful.Aspire.Hosting.Dart.Tests
