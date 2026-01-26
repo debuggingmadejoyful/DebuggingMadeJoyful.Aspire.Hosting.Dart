@@ -40,10 +40,13 @@ internal static class FlutterDaemonManager
                 State = new ResourceStateSnapshot(KnownResourceStates.Starting, KnownResourceStateStyles.Info)
             });
 
+            // Find flutter executable - on Windows it's a batch file that needs shell resolution
+            var flutterPath = FindFlutterExecutable();
+            
             // Create process with stdin/stdout redirection for daemon communication
             var startInfo = new ProcessStartInfo
             {
-                FileName = "flutter",
+                FileName = flutterPath,
                 Arguments = argsString,
                 WorkingDirectory = resource.WorkingDirectory,
                 UseShellExecute = false,
@@ -52,13 +55,6 @@ internal static class FlutterDaemonManager
                 RedirectStandardError = true,
                 CreateNoWindow = true
             };
-
-            // Preserve PATH so flutter command is found
-            var path = Environment.GetEnvironmentVariable("PATH");
-            if (!string.IsNullOrEmpty(path))
-            {
-                startInfo.Environment["PATH"] = path;
-            }
 
             var process = new Process { StartInfo = startInfo };
 
@@ -275,5 +271,50 @@ internal static class FlutterDaemonManager
                 // Ignore errors during shutdown
             }
         }
+    }
+
+    private static string FindFlutterExecutable()
+    {
+        // On Windows, flutter is a batch file (flutter.bat)
+        // On Unix, it's a shell script or binary
+        var isWindows = OperatingSystem.IsWindows();
+        var flutterName = isWindows ? "flutter.bat" : "flutter";
+
+        // Check if flutter is in PATH
+        var pathEnv = Environment.GetEnvironmentVariable("PATH") ?? "";
+        var pathSeparator = isWindows ? ';' : ':';
+
+        foreach (var dir in pathEnv.Split(pathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var candidate = Path.Combine(dir, flutterName);
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        // Fallback: check common Flutter installation locations
+        if (isWindows)
+        {
+            var commonPaths = new[]
+            {
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "flutter", "bin", "flutter.bat"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "flutter", "bin", "flutter.bat"),
+                @"C:\flutter\bin\flutter.bat",
+                @"C:\src\flutter\bin\flutter.bat"
+            };
+
+            foreach (var path in commonPaths)
+            {
+                if (File.Exists(path))
+                {
+                    return path;
+                }
+            }
+        }
+
+        // Last resort - just return "flutter" and let the OS try to find it
+        // This will fail with a clear error if flutter isn't installed
+        return flutterName;
     }
 }
