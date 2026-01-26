@@ -117,7 +117,6 @@ public class AddDartAppTests(ITestOutputHelper outputHelper)
         var flutterResource = appModel.Resources.OfType<FlutterAppResource>().Single();
 
         Assert.Equal("flutter-web", flutterResource.Name);
-        Assert.Equal("flutter", flutterResource.Command);
         Assert.Equal(tempDir.Path, flutterResource.WorkingDirectory);
     }
 
@@ -187,7 +186,6 @@ public class AddDartAppTests(ITestOutputHelper outputHelper)
         var flutterResource = appModel.Resources.OfType<FlutterAppResource>().Single();
 
         Assert.Equal("flutter-desktop", flutterResource.Name);
-        Assert.Equal("flutter", flutterResource.Command);
         Assert.Equal(tempDir.Path, flutterResource.WorkingDirectory);
     }
 
@@ -203,7 +201,8 @@ public class AddDartAppTests(ITestOutputHelper outputHelper)
         var flutterResource = app.Services.GetRequiredService<DistributedApplicationModel>()
             .Resources.OfType<FlutterAppResource>().Single();
 
-        Assert.NotEmpty(flutterResource.Annotations.OfType<CommandLineArgsCallbackAnnotation>());
+        // FlutterAppResource no longer uses ExecutableResource, so verify TargetPlatform is set instead
+        Assert.Equal("windows", flutterResource.TargetPlatform);
     }
 
     #endregion
@@ -223,8 +222,8 @@ public class AddDartAppTests(ITestOutputHelper outputHelper)
         var flutterResource = app.Services.GetRequiredService<DistributedApplicationModel>()
             .Resources.OfType<FlutterAppResource>().Single();
 
-        // Verify the argument callback was registered
-        Assert.NotEmpty(flutterResource.Annotations.OfType<CommandLineArgsCallbackAnnotation>());
+        // Verify the dart-define argument was added to AdditionalArgs
+        Assert.Contains(flutterResource.AdditionalArgs, arg => arg.Contains("API_KEY=secret123"));
     }
 
     [Fact]
@@ -241,9 +240,9 @@ public class AddDartAppTests(ITestOutputHelper outputHelper)
         var flutterResource = app.Services.GetRequiredService<DistributedApplicationModel>()
             .Resources.OfType<FlutterAppResource>().Single();
 
-        // Should have multiple argument callbacks registered
-        var callbacks = flutterResource.Annotations.OfType<CommandLineArgsCallbackAnnotation>();
-        Assert.True(callbacks.Count() >= 2);
+        // Should have both dart-defines in AdditionalArgs
+        Assert.Contains(flutterResource.AdditionalArgs, arg => arg.Contains("KEY1=value1"));
+        Assert.Contains(flutterResource.AdditionalArgs, arg => arg.Contains("KEY2=value2"));
     }
 
     [Fact]
@@ -260,7 +259,8 @@ public class AddDartAppTests(ITestOutputHelper outputHelper)
         var flutterResource = app.Services.GetRequiredService<DistributedApplicationModel>()
             .Resources.OfType<FlutterAppResource>().Single();
 
-        Assert.NotEmpty(flutterResource.Annotations.OfType<CommandLineArgsCallbackAnnotation>());
+        // Verify the dart-define was added to DeferredDartDefines (resolved at runtime)
+        Assert.Contains(flutterResource.DeferredDartDefines, d => d.Name == "DYNAMIC_KEY");
     }
 
     #endregion
@@ -280,7 +280,9 @@ public class AddDartAppTests(ITestOutputHelper outputHelper)
         var flutterResource = app.Services.GetRequiredService<DistributedApplicationModel>()
             .Resources.OfType<FlutterAppResource>().Single();
 
-        Assert.NotEmpty(flutterResource.Annotations.OfType<CommandLineArgsCallbackAnnotation>());
+        // Verify the dart-define-from-file argument was added to AdditionalArgs
+        Assert.Contains(flutterResource.AdditionalArgs, arg => arg == "--dart-define-from-file");
+        Assert.Contains(flutterResource.AdditionalArgs, arg => arg.EndsWith(".env"));
     }
 
     #endregion
@@ -300,7 +302,8 @@ public class AddDartAppTests(ITestOutputHelper outputHelper)
         var flutterResource = app.Services.GetRequiredService<DistributedApplicationModel>()
             .Resources.OfType<FlutterAppResource>().Single();
 
-        Assert.NotEmpty(flutterResource.Annotations.OfType<CommandLineArgsCallbackAnnotation>());
+        // Verify the Browser property was set
+        Assert.Equal(FlutterBrowser.Chrome, flutterResource.Browser);
     }
 
     [Theory]
@@ -319,7 +322,8 @@ public class AddDartAppTests(ITestOutputHelper outputHelper)
         var flutterResource = app.Services.GetRequiredService<DistributedApplicationModel>()
             .Resources.OfType<FlutterAppResource>().Single();
 
-        Assert.NotEmpty(flutterResource.Annotations.OfType<CommandLineArgsCallbackAnnotation>());
+        // Verify the Browser property was set correctly
+        Assert.Equal(browser, flutterResource.Browser);
     }
 
     #endregion
@@ -332,14 +336,17 @@ public class AddDartAppTests(ITestOutputHelper outputHelper)
         using var builder = TestDistributedApplicationBuilder.Create().WithTestAndResourceLogging(outputHelper);
         using var tempDir = new TestTempDirectory();
 
+        // First set a browser, then call WithHeadlessMode to clear it
         builder.AddFlutterApp("flutter-web", tempDir.Path)
+            .WithBrowser(FlutterBrowser.Chrome)
             .WithHeadlessMode();
 
         var app = builder.Build();
         var flutterResource = app.Services.GetRequiredService<DistributedApplicationModel>()
             .Resources.OfType<FlutterAppResource>().Single();
 
-        Assert.NotEmpty(flutterResource.Annotations.OfType<CommandLineArgsCallbackAnnotation>());
+        // WithHeadlessMode clears the browser setting (headless/web-server is the default)
+        Assert.Null(flutterResource.Browser);
     }
 
     [Fact]
@@ -349,16 +356,18 @@ public class AddDartAppTests(ITestOutputHelper outputHelper)
         using var tempDir = new TestTempDirectory();
 
         builder.AddFlutterApp("flutter-web", tempDir.Path)
-            .WithHeadlessMode()
+            .WithBrowser(FlutterBrowser.Chrome) // Set a browser first
+            .WithHeadlessMode() // Then clear it
             .WithDartDefine("API_URL", "http://localhost:5000");
 
         var app = builder.Build();
         var flutterResource = app.Services.GetRequiredService<DistributedApplicationModel>()
             .Resources.OfType<FlutterAppResource>().Single();
 
-        // Should have multiple callbacks registered
-        var callbacks = flutterResource.Annotations.OfType<CommandLineArgsCallbackAnnotation>();
-        Assert.True(callbacks.Count() >= 2);
+        // Browser should be cleared by WithHeadlessMode
+        Assert.Null(flutterResource.Browser);
+        // dart-define should still be present
+        Assert.Contains(flutterResource.AdditionalArgs, arg => arg.Contains("API_URL=http://localhost:5000"));
     }
 
     #endregion

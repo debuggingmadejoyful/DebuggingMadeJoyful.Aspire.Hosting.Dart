@@ -68,10 +68,9 @@ public class DartPublicApiTests
     public void CtorFlutterAppResourceShouldThrowWhenNameIsNullOrEmpty(bool isNull)
     {
         var name = isNull ? null! : string.Empty;
-        const string command = "flutter";
         const string workingDirectory = "/src/flutter";
 
-        var action = () => new FlutterAppResource(name, command, workingDirectory);
+        var action = () => new FlutterAppResource(name, workingDirectory);
 
         var exception = isNull
             ? Assert.Throws<ArgumentNullException>(action)
@@ -79,30 +78,12 @@ public class DartPublicApiTests
         Assert.Equal(nameof(name), exception.ParamName);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void CtorFlutterAppResourceShouldThrowWhenCommandIsNullOrEmpty(bool isNull)
-    {
-        const string name = "flutter-app";
-        var command = isNull ? null! : string.Empty;
-        const string workingDirectory = "/src/flutter";
-
-        var action = () => new FlutterAppResource(name, command, workingDirectory);
-
-        var exception = isNull
-            ? Assert.Throws<ArgumentNullException>(action)
-            : Assert.Throws<ArgumentException>(action);
-        Assert.Equal("command", exception.ParamName);
-    }
-
     [Fact]
     public void CtorFlutterAppResourceShouldThrowWhenWorkingDirectoryIsNull()
     {
         const string name = "flutter-app";
-        const string command = "flutter";
 
-        var action = () => new FlutterAppResource(name, command, workingDirectory: null!);
+        var action = () => new FlutterAppResource(name, workingDirectory: null!);
 
         var exception = Assert.Throws<ArgumentNullException>(action);
         Assert.Equal("workingDirectory", exception.ParamName);

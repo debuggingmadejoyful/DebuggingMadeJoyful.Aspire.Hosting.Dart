@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using Aspire.Hosting.ApplicationModel;
+using Aspire.Hosting.Eventing;
 using DebuggingMadeJoyful.Aspire.Hosting.Dart;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -128,54 +129,47 @@ public static class DartHostingExtensions
         ArgumentException.ThrowIfNullOrEmpty(projectDirectory);
 
         var projectPath = Path.GetFullPath(projectDirectory, builder.AppHostDirectory);
-        var resource = new FlutterAppResource(name, "flutter", projectPath);
+        var resource = new FlutterAppResource(name, projectPath);
+
+        // Store additional args
+        if (args != null)
+        {
+            resource.AdditionalArgs.AddRange(args);
+        }
 
         var resourceBuilder = builder.AddResource(resource)
             .WithHttpEndpoint(env: "PORT")
-            .WithArgs(context =>
+            .WithInitialState(new CustomResourceSnapshot
             {
-                var flutterResource = (FlutterAppResource)context.Resource;
-                context.Args.Add("run");
-                context.Args.Add("-d");
-                
-                // Use browser as device if specified, otherwise use web-server (headless)
-                if (flutterResource.Browser.HasValue)
-                {
-                    var browserDevice = flutterResource.Browser.Value switch
-                    {
-                        FlutterBrowser.Chrome => "chrome",
-                        FlutterBrowser.Edge => "edge",
-                        FlutterBrowser.Firefox => "firefox",
-                        _ => "web-server"
-                    };
-                    context.Args.Add(browserDevice);
-                }
-                else
-                {
-                    context.Args.Add("web-server");
-                }
-                
-                // Add web-port for all web targets
-                context.Args.Add("--web-port");
-                var endpoint = ((IResourceWithEndpoints)context.Resource).GetEndpoint("http");
-                context.Args.Add(endpoint.Property(EndpointProperty.TargetPort));
-
-                if (args != null)
-                {
-                    foreach (var arg in args)
-                    {
-                        context.Args.Add(arg);
-                    }
-                }
+                ResourceType = "Flutter Web App",
+                State = new ResourceStateSnapshot(KnownResourceStates.NotStarted, KnownResourceStateStyles.Info),
+                Properties = []
             })
             .WithIconName("CodeFlutter")
             .WithOtlpExporter();
 
-        // Auto-run flutter pub get if pubspec.yaml exists
-        if (builder.ExecutionContext.IsRunMode && File.Exists(Path.Combine(projectPath, "pubspec.yaml")))
+        // Set up daemon process management using eventing
+        if (builder.ExecutionContext.IsRunMode)
         {
-            AddFlutterPubGetInstaller(resourceBuilder);
+            resourceBuilder.OnResourceEndpointsAllocated(async (resource, evt, ct) =>
+            {
+                // Start the Flutter daemon after endpoints are allocated (so we know the port)
+                await FlutterDaemonManager.StartDaemonAsync(resource, 
+                    new InitializeResourceEvent(resource, evt.Services.GetRequiredService<IDistributedApplicationEventing>(),
+                        evt.Services.GetRequiredService<ResourceLoggerService>(),
+                        evt.Services.GetRequiredService<ResourceNotificationService>(),
+                        evt.Services), ct);
+            });
+
+            // Auto-run flutter pub get if pubspec.yaml exists
+            if (File.Exists(Path.Combine(projectPath, "pubspec.yaml")))
+            {
+                AddFlutterPubGetInstaller(resourceBuilder);
+            }
         }
+
+        // Add interactive commands (hot reload, etc.)
+        AddFlutterInteractiveCommands(resourceBuilder);
 
         return resourceBuilder;
     }
@@ -218,31 +212,44 @@ public static class DartHostingExtensions
 
         platform ??= GetCurrentPlatform();
         var projectPath = Path.GetFullPath(projectDirectory, builder.AppHostDirectory);
-        var resource = new FlutterAppResource(name, "flutter", projectPath);
+        var resource = new FlutterAppResource(name, projectPath)
+        {
+            TargetPlatform = platform
+        };
+
+        // Store additional args
+        if (args != null)
+        {
+            resource.AdditionalArgs.AddRange(args);
+        }
 
         var resourceBuilder = builder.AddResource(resource)
-            .WithArgs(context =>
+            .WithInitialState(new CustomResourceSnapshot
             {
-                context.Args.Add("run");
-                context.Args.Add("-d");
-                context.Args.Add(platform);
-
-                if (args != null)
-                {
-                    foreach (var arg in args)
-                    {
-                        context.Args.Add(arg);
-                    }
-                }
+                ResourceType = "Flutter Desktop App",
+                State = new ResourceStateSnapshot(KnownResourceStates.NotStarted, KnownResourceStateStyles.Info),
+                Properties = [new ResourcePropertySnapshot("Platform", platform)]
             })
             .WithIconName("CodeFlutter")
             .WithOtlpExporter();
 
-        // Auto-run flutter pub get if pubspec.yaml exists
-        if (builder.ExecutionContext.IsRunMode && File.Exists(Path.Combine(projectPath, "pubspec.yaml")))
+        // Set up daemon process management using eventing
+        if (builder.ExecutionContext.IsRunMode)
         {
-            AddFlutterPubGetInstaller(resourceBuilder);
+            resourceBuilder.OnInitializeResource(async (resource, evt, ct) =>
+            {
+                await FlutterDaemonManager.StartDaemonAsync(resource, evt, ct);
+            });
+
+            // Auto-run flutter pub get if pubspec.yaml exists
+            if (File.Exists(Path.Combine(projectPath, "pubspec.yaml")))
+            {
+                AddFlutterPubGetInstaller(resourceBuilder);
+            }
         }
+
+        // Add interactive commands (hot reload, etc.)
+        AddFlutterInteractiveCommands(resourceBuilder);
 
         return resourceBuilder;
     }
@@ -289,11 +296,10 @@ public static class DartHostingExtensions
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(value);
 
-        return builder.WithArgs(context =>
-        {
-            context.Args.Add("--dart-define");
-            context.Args.Add($"{name}={value}");
-        });
+        builder.Resource.AdditionalArgs.Add("--dart-define");
+        builder.Resource.AdditionalArgs.Add($"{name}={value}");
+
+        return builder;
     }
 
     /// <summary>
@@ -327,11 +333,10 @@ public static class DartHostingExtensions
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(value);
 
-        return builder.WithArgs(context =>
-        {
-            context.Args.Add("--dart-define");
-            context.Args.Add(ReferenceExpression.Create($"{name}={value}"));
-        });
+        // Store for resolution at runtime
+        builder.Resource.DeferredDartDefines.Add((name, value));
+
+        return builder;
     }
 
     /// <summary>
@@ -365,11 +370,10 @@ public static class DartHostingExtensions
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(value);
 
-        return builder.WithArgs(context =>
-        {
-            context.Args.Add("--dart-define");
-            context.Args.Add(ReferenceExpression.Create($"{name}={value.Property(EndpointProperty.Url)}"));
-        });
+        // Store for resolution at runtime
+        builder.Resource.DeferredDartDefines.Add((name, value));
+
+        return builder;
     }
 
     /// <summary>
@@ -405,15 +409,14 @@ public static class DartHostingExtensions
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentException.ThrowIfNullOrEmpty(filePath);
 
-        return builder.WithArgs(context =>
-        {
-            var fullPath = Path.IsPathRooted(filePath)
-                ? filePath
-                : Path.Combine(builder.Resource.WorkingDirectory, filePath);
+        var fullPath = Path.IsPathRooted(filePath)
+            ? filePath
+            : Path.Combine(builder.Resource.WorkingDirectory, filePath);
 
-            context.Args.Add("--dart-define-from-file");
-            context.Args.Add(fullPath);
-        });
+        builder.Resource.AdditionalArgs.Add("--dart-define-from-file");
+        builder.Resource.AdditionalArgs.Add(fullPath);
+
+        return builder;
     }
 
     /// <summary>
@@ -469,37 +472,34 @@ public static class DartHostingExtensions
             builder.ApplicationBuilder.Configuration,
             builder.ApplicationBuilder.Environment);
 
-        // Additionally, inject OTEL configuration via --dart-define for web apps
-        // that cannot access process environment variables
-        return builder.WithArgs(context =>
+        // Store a flag so we can inject OTEL configuration at runtime
+        // (Only for run mode - not publish mode)
+        if (!builder.ApplicationBuilder.ExecutionContext.IsPublishMode)
         {
-            if (context.ExecutionContext.IsPublishMode)
-            {
-                return;
-            }
-
             var configuration = builder.ApplicationBuilder.Configuration;
             var (url, protocol) = ResolveOtlpEndpointInternal(configuration);
 
             // Inject OTEL configuration as dart-define arguments for web platform support
-            context.Args.Add("--dart-define");
-            context.Args.Add($"OTEL_EXPORTER_OTLP_ENDPOINT={url}");
+            builder.Resource.AdditionalArgs.Add("--dart-define");
+            builder.Resource.AdditionalArgs.Add($"OTEL_EXPORTER_OTLP_ENDPOINT={url}");
 
-            context.Args.Add("--dart-define");
-            context.Args.Add($"OTEL_EXPORTER_OTLP_PROTOCOL={protocol}");
+            builder.Resource.AdditionalArgs.Add("--dart-define");
+            builder.Resource.AdditionalArgs.Add($"OTEL_EXPORTER_OTLP_PROTOCOL={protocol}");
 
-            context.Args.Add("--dart-define");
-            context.Args.Add($"OTEL_SERVICE_NAME={builder.Resource.Name}");
+            builder.Resource.AdditionalArgs.Add("--dart-define");
+            builder.Resource.AdditionalArgs.Add($"OTEL_SERVICE_NAME={builder.Resource.Name}");
 
-            context.Args.Add("--dart-define");
-            context.Args.Add("OTEL_TRACES_EXPORTER=otlp");
+            builder.Resource.AdditionalArgs.Add("--dart-define");
+            builder.Resource.AdditionalArgs.Add("OTEL_TRACES_EXPORTER=otlp");
 
-            context.Args.Add("--dart-define");
-            context.Args.Add("OTEL_LOGS_EXPORTER=otlp");
+            builder.Resource.AdditionalArgs.Add("--dart-define");
+            builder.Resource.AdditionalArgs.Add("OTEL_LOGS_EXPORTER=otlp");
 
-            context.Args.Add("--dart-define");
-            context.Args.Add("OTEL_METRICS_EXPORTER=otlp");
-        });
+            builder.Resource.AdditionalArgs.Add("--dart-define");
+            builder.Resource.AdditionalArgs.Add("OTEL_METRICS_EXPORTER=otlp");
+        }
+
+        return builder;
     }
 
     private static (string Url, string Protocol) ResolveOtlpEndpointInternal(IConfiguration configuration)
@@ -762,43 +762,21 @@ public static class DartHostingExtensions
     /// <summary>
     /// Adds Flutter interactive commands (hot reload, hot restart, etc.) to the Flutter resource.
     /// </summary>
-    /// <param name="builder">The resource builder.</param>
-    /// <returns>A reference to the <see cref="IResourceBuilder{T}"/>.</returns>
-    /// <remarks>
-    /// <para>
-    /// This method adds interactive commands that allow you to control the running Flutter application
-    /// from the Aspire Dashboard, similar to the Flutter CLI's interactive commands:
-    /// </para>
-    /// <list type="bullet">
-    /// <item><description><strong>Hot Reload (r)</strong> - Reload code changes without losing state</description></item>
-    /// <item><description><strong>Hot Restart (R)</strong> - Restart the app, clearing all state</description></item>
-    /// <item><description><strong>Clear Screen (c)</strong> - Clear the console output</description></item>
-    /// <item><description><strong>List Commands (h)</strong> - Show all available interactive commands</description></item>
-    /// </list>
-    /// <para>
-    /// These commands send single-character inputs to the Flutter process's stdin, triggering
-    /// the corresponding Flutter actions.
-    /// </para>
-    /// </remarks>
-    /// <example>
-    /// Add a Flutter app with interactive commands:
-    /// <code lang="csharp">
-    /// builder.AddFlutterApp("frontend", "../flutter-web")
-    ///        .WithFlutterInteractiveCommands();
-    /// </code>
-    /// </example>
-    public static IResourceBuilder<FlutterAppResource> WithFlutterInteractiveCommands(
-        this IResourceBuilder<FlutterAppResource> builder)
+    private static void AddFlutterInteractiveCommands(IResourceBuilder<FlutterAppResource> builder)
     {
-        ArgumentNullException.ThrowIfNull(builder);
+        var resource = builder.Resource;
 
         // Add hot reload command
         builder.WithCommand(
             name: "flutter-hot-reload",
             displayName: "Hot Reload",
-            executeCommand: context =>
+            executeCommand: async context =>
             {
-                return SendCommandToStdin(context, "r");
+                return await ExecuteDaemonCommand(resource, async client =>
+                {
+                    await client.HotReloadAsync();
+                    return CommandResults.Success();
+                });
             },
             commandOptions: new()
             {
@@ -812,9 +790,13 @@ public static class DartHostingExtensions
         builder.WithCommand(
             name: "flutter-hot-restart",
             displayName: "Hot Restart",
-            executeCommand: context =>
+            executeCommand: async context =>
             {
-                return SendCommandToStdin(context, "R");
+                return await ExecuteDaemonCommand(resource, async client =>
+                {
+                    await client.HotRestartAsync();
+                    return CommandResults.Success();
+                });
             },
             commandOptions: new()
             {
@@ -823,54 +805,62 @@ public static class DartHostingExtensions
                 IconVariant = IconVariant.Regular
             });
 
-        // Add clear screen command
+        // Add detach command
         builder.WithCommand(
-            name: "flutter-clear-screen",
-            displayName: "Clear Screen",
-            executeCommand: context =>
+            name: "flutter-detach",
+            displayName: "Detach",
+            executeCommand: async context =>
             {
-                return SendCommandToStdin(context, "c");
+                return await ExecuteDaemonCommand(resource, async client =>
+                {
+                    await client.DetachAsync();
+                    return CommandResults.Success();
+                });
             },
             commandOptions: new()
             {
-                Description = "Clear the console output",
-                IconName = "Broom",
+                Description = "Detach from the app without stopping it",
+                IconName = "PlugDisconnected",
                 IconVariant = IconVariant.Regular
             });
 
-        // Add list commands command
+        // Add stop command
         builder.WithCommand(
-            name: "flutter-list-commands",
-            displayName: "List Commands",
-            executeCommand: context =>
+            name: "flutter-stop",
+            displayName: "Stop App",
+            executeCommand: async context =>
             {
-                return SendCommandToStdin(context, "h");
+                return await ExecuteDaemonCommand(resource, async client =>
+                {
+                    await client.StopAsync();
+                    return CommandResults.Success();
+                });
             },
             commandOptions: new()
             {
-                Description = "Show all available interactive commands",
-                IconName = "Question",
-                IconVariant = IconVariant.Regular
+                Description = "Stop the Flutter app",
+                IconName = "Stop",
+                IconVariant = IconVariant.Regular,
+                ConfirmationMessage = "Are you sure you want to stop the Flutter app?"
             });
-
-        return builder;
     }
 
-    private static Task<ExecuteCommandResult> SendCommandToStdin(ExecuteCommandContext context, string command)
+    private static Task<ExecuteCommandResult> ExecuteDaemonCommand(
+        FlutterAppResource resource,
+        Func<FlutterDaemonClient, Task<ExecuteCommandResult>> command)
     {
-        // NOTE: Sending commands to Flutter's stdin requires access to the process's StandardInput stream.
-        // This is not currently exposed in the public Aspire API, but the infrastructure exists in DCP.
-        //
-        // When Aspire adds support for interactive process commands (stdin interaction), this implementation
-        // can be completed. For now, this command structure is in place and will appear in the dashboard,
-        // but won't execute the Flutter command.
-        //
-        // Workaround: Users can interact with Flutter directly through the console/terminal where
-        // the AppHost is running by typing the command characters (r, R, h, c, etc.)
+        if (resource.DaemonClient == null)
+        {
+            return Task.FromResult(CommandResults.Failure(
+                "Flutter daemon client not available. The app may not have started yet."));
+        }
 
-        return Task.FromResult(CommandResults.Failure(
-            "Interactive Flutter commands require stdin support. " +
-            "Use the terminal where the AppHost is running to send commands directly to Flutter."
-        ));
+        if (!resource.DaemonClient.IsReady)
+        {
+            return Task.FromResult(CommandResults.Failure(
+                "Flutter app is not ready. Please wait for the app to finish starting."));
+        }
+
+        return command(resource.DaemonClient);
     }
 }
