@@ -8,6 +8,8 @@ using Aspire.Hosting.Eventing;
 using DebuggingMadeJoyful.Aspire.Hosting.Dart;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace Aspire.Hosting;
 
@@ -171,6 +173,9 @@ public static class DartHostingExtensions
                 await FlutterDaemonManager.StartDaemonAsync(resource, evt, ct);
             });
 
+            // Handle shutdown - clean up daemon when Aspire host stops
+            RegisterDaemonShutdown(builder, resource);
+
             // Auto-run flutter pub get if pubspec.yaml exists
             if (File.Exists(Path.Combine(projectPath, "pubspec.yaml")))
             {
@@ -250,6 +255,9 @@ public static class DartHostingExtensions
             {
                 await FlutterDaemonManager.StartDaemonAsync(resource, evt, ct);
             });
+
+            // Handle shutdown - clean up daemon when Aspire host stops
+            RegisterDaemonShutdown(builder, resource);
 
             // Auto-run flutter pub get if pubspec.yaml exists
             if (File.Exists(Path.Combine(projectPath, "pubspec.yaml")))
@@ -940,5 +948,67 @@ public static class DartHostingExtensions
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
         listener.Stop();
         return port;
+    }
+
+    /// <summary>
+    /// Registers a shutdown handler to clean up the Flutter daemon when Aspire stops.
+    /// </summary>
+    private static void RegisterDaemonShutdown(IDistributedApplicationBuilder builder, FlutterAppResource resource)
+    {
+        // Use IHostApplicationLifetime to clean up when Aspire shuts down
+        builder.Services.AddHostedService(sp =>
+            new FlutterDaemonShutdownService(resource, sp.GetRequiredService<ILogger<FlutterDaemonShutdownService>>()));
+    }
+}
+
+/// <summary>
+/// Background service that handles cleanup of Flutter daemon processes when the host shuts down.
+/// </summary>
+internal sealed class FlutterDaemonShutdownService : IHostedService
+{
+    private readonly FlutterAppResource _resource;
+    private readonly ILogger _logger;
+
+    public FlutterDaemonShutdownService(FlutterAppResource resource, ILogger<FlutterDaemonShutdownService> logger)
+    {
+        _resource = resource;
+        _logger = logger;
+    }
+
+    public Task StartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public async Task StopAsync(CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Shutting down Flutter daemon for resource: {ResourceName}", _resource.Name);
+
+        try
+        {
+            // Try to gracefully stop via daemon client
+            if (_resource.DaemonClient is { } client)
+            {
+                await client.DisposeAsync();
+            }
+
+            // If process is still running, kill it
+            if (_resource.Process is { HasExited: false } process)
+            {
+                _logger.LogInformation("Killing Flutter process {ProcessId} for resource: {ResourceName}", 
+                    process.Id, _resource.Name);
+                try
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Error killing Flutter process for resource: {ResourceName}", _resource.Name);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Error during Flutter daemon shutdown for resource: {ResourceName}", _resource.Name);
+        }
+
+        _logger.LogInformation("Flutter daemon shutdown complete for resource: {ResourceName}", _resource.Name);
     }
 }
