@@ -1,6 +1,8 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+using System.Net;
+using System.Net.Sockets;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Eventing;
 using DebuggingMadeJoyful.Aspire.Hosting.Dart;
@@ -151,14 +153,22 @@ public static class DartHostingExtensions
         // Set up daemon process management using eventing
         if (builder.ExecutionContext.IsRunMode)
         {
-            resourceBuilder.OnResourceEndpointsAllocated(async (resource, evt, ct) =>
+            resourceBuilder.OnInitializeResource(async (resource, evt, ct) =>
             {
-                // Start the Flutter daemon after endpoints are allocated (so we know the port)
-                await FlutterDaemonManager.StartDaemonAsync(resource, 
-                    new InitializeResourceEvent(resource, evt.Services.GetRequiredService<IDistributedApplicationEventing>(),
-                        evt.Services.GetRequiredService<ResourceLoggerService>(),
-                        evt.Services.GetRequiredService<ResourceNotificationService>(),
-                        evt.Services), ct);
+                // Manually allocate endpoint for web apps since DCP doesn't do it for custom resources
+                if (resource.TryGetEndpoints(out var endpoints))
+                {
+                    var httpEndpoint = endpoints.OfType<EndpointAnnotation>().FirstOrDefault(e => e.Name == "http");
+                    if (httpEndpoint != null && httpEndpoint.AllocatedEndpoint == null)
+                    {
+                        // Use specified port or find an available one
+                        var port = httpEndpoint.Port ?? GetAvailablePort();
+                        httpEndpoint.AllocatedEndpoint = new AllocatedEndpoint(httpEndpoint, "localhost", port);
+                    }
+                }
+
+                // Start the Flutter daemon
+                await FlutterDaemonManager.StartDaemonAsync(resource, evt, ct);
             });
 
             // Auto-run flutter pub get if pubspec.yaml exists
@@ -862,5 +872,15 @@ public static class DartHostingExtensions
         }
 
         return command(resource.DaemonClient);
+    }
+
+    private static int GetAvailablePort()
+    {
+        // Find an available port by binding to port 0, which lets the OS assign one
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+        return port;
     }
 }

@@ -24,6 +24,8 @@ internal static class FlutterDaemonManager
         var logger = initEvent.Logger;
         var notifications = initEvent.Notifications;
 
+        logger.LogInformation("FlutterDaemonManager.StartDaemonAsync invoked for resource: {ResourceName}", resource.Name);
+
         try
         {
             // Build command arguments (including resolving deferred dart-defines)
