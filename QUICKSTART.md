@@ -5,7 +5,7 @@ This guide gets you from local repository to published NuGet package in just a f
 ## Prerequisites Checklist
 
 - [ ] NuGet.org account created
-- [ ] GitHub repository created (dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart)
+- [ ] GitHub repository created (debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart)
 - [ ] Local git repository is ready at C:\repos\DebuggingMadeJoyful.Aspire.Hosting.Dart
 
 ## Step-by-Step Publishing Guide
@@ -14,7 +14,7 @@ This guide gets you from local repository to published NuGet package in just a f
 
 ```bash
 cd C:\repos\DebuggingMadeJoyful.Aspire.Hosting.Dart
-git remote add origin https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart.git
+git remote add origin https://github.com/debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart.git
 git branch -M master
 git push -u origin master
 ```
@@ -25,7 +25,7 @@ git push -u origin master
 - Triggers the CI workflow automatically
 
 **Verify:**
-- Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart
+- Go to https://github.com/debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart
 - You should see all files
 - Go to Actions tab - CI workflow should be running
 
@@ -43,7 +43,7 @@ git push -u origin master
 
 ### 3. Add Secret to GitHub
 
-1. Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/settings/secrets/actions
+1. Go to https://github.com/debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart/settings/secrets/actions
 2. Click "New repository secret"
 3. Name: `NUGET_API_KEY`
 4. Secret: Paste your NuGet API key
@@ -51,7 +51,7 @@ git push -u origin master
 
 ### 4. Create GitHub Release (Publishes to NuGet!)
 
-1. Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/releases/new
+1. Go to https://github.com/debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart/releases/new
 2. Fill in:
    - **Tag**: `v1.0.0` (create new tag)
    - **Release title**: `v1.0.0 - Initial Release`
@@ -88,7 +88,7 @@ git push -u origin master
 ### 5. Verify Publication
 
 **Check GitHub Actions:**
-1. Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions
+1. Go to https://github.com/debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions
 2. You should see "Publish to NuGet" workflow running
 3. Wait for green checkmark (takes ~2-3 minutes)
 
@@ -136,7 +136,7 @@ For version 1.0.1, 1.1.0, etc.:
    ```
 
 4. **Create new release:**
-   - Go to https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/releases/new
+   - Go to https://github.com/debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart/releases/new
    - Tag: `v1.0.1`
    - Title: `v1.0.1`
    - Description: Copy from CHANGELOG.md
@@ -172,8 +172,8 @@ Done! GitHub Actions handles everything else.
 
 ## Support
 
-- Issues: https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/issues
-- Discussions: https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/discussions
+- Issues: https://github.com/debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart/issues
+- Discussions: https://github.com/debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart/discussions
 - NuGet: https://www.nuget.org/packages/DebuggingMadeJoyful.Aspire.Hosting.Dart
 
 ---

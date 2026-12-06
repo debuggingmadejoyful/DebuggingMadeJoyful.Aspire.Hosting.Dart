@@ -1,7 +1,7 @@
 # DebuggingMadeJoyful.Aspire.Hosting.Dart
 
-[![CI](https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/ci.yml/badge.svg)](https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/ci.yml)
-[![Publish to NuGet](https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/publish.yml/badge.svg)](https://github.com/dovijoel/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/publish.yml)
+[![CI](https://github.com/debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/ci.yml/badge.svg)](https://github.com/debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/ci.yml)
+[![Publish to NuGet](https://github.com/debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/publish.yml/badge.svg)](https://github.com/debuggingmadejoyful/DebuggingMadeJoyful.Aspire.Hosting.Dart/actions/workflows/publish.yml)
 [![NuGet](https://img.shields.io/nuget/v/DebuggingMadeJoyful.Aspire.Hosting.Dart.svg)](https://www.nuget.org/packages/DebuggingMadeJoyful.Aspire.Hosting.Dart)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
